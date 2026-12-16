@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - HabitFlow</title>
+    <link rel="stylesheet" href="{% static 'habits/style.css' %}">
+    <style>
+        .settings-page {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .settings-main {
+            padding: 40px;
+        }
+
+        .settings-title {
+            margin-bottom: 28px;
+            font-size: 36px;
+        }
+
+        .settings-card {
+            max-width: 760px;
+            margin-bottom: 24px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(139, 92, 246, 0.12);
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(76, 29, 149, 0.08);
+        }
+
+        .settings-card h2 {
+            margin-bottom: 18px;
+            color: #5b21b6;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: 120px minmax(0, 1fr);
+            gap: 12px;
+            margin: 0;
+        }
+
+        .profile-details dt {
+            color: #6d28d9;
+            font-weight: bold;
+        }
+
+        .profile-details dd {
+            margin: 0;
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px;
+            background: #f8f7ff;
+            border: 2px solid #ede9fe;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        .theme-option:has(input:checked) {
+            border-color: #a78bfa;
+            background: #ede9fe;
+        }
+
+        .theme-option input {
+            accent-color: #7c3aed;
+        }
+
+        .save-settings-button {
+            min-height: 44px;
+            padding: 11px 20px;
+            color: white;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            border: none;
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.24);
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .save-settings-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(124, 58, 237, 0.32);
+        }
+
+        @media (max-width: 800px) {
+            .settings-page {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-main {
+                padding: 24px 16px;
+            }
+
+            .settings-title {
+                font-size: 28px;
+            }
+
+            .theme-options {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body data-theme="{{ request.session.theme|default:'light' }}">
+    <div class="settings-page">
+        <aside class="sidebar">
+            <div class="brand">HabitFlow</div>
+            <nav>
+                <ul class="menu">
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'my_habits' %}">My Habits</a></li>
+                    <li><a href="{% url 'calendar' %}">Calendar</a></li>
+                    <li><a href="#">Statistics</a></li>
+                    <li class="active"><a href="{% url 'settings' %}">Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="settings-main">
+            <h1 class="settings-title">Settings</h1>
+
+            <section class="settings-card">
+                <h2>Profile Information</h2>
+                <dl class="profile-details">
+                    <dt>Username</dt>
+                    <dd>{% if user %}{{ user.username }}{% else %}No user created{% endif %}</dd>
+                    <dt>Email</dt>
+                    <dd>{% if user %}{{ user.email|default:"Not provided" }}{% else %}Not available{% endif %}</dd>
+                </dl>
+            </section>
+
+            <section class="settings-card">
+                <h2>Theme Preference</h2>
+                <form method="POST" action="{% url 'settings' %}">
+                    {% csrf_token %}
+                    <div class="theme-options">
+                        <label class="theme-option">
+                            <input type="radio" name="theme" value="light" {% if theme == "light" %}checked{% endif %}>
+                            <span>Light Mode</span>
+                        </label>
+                        <label class="theme-option">
+                            <input type="radio" name="theme" value="dark" {% if theme == "dark" %}checked{% endif %}>
+                            <span>Dark Mode</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="save-settings-button">Save Settings</button>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

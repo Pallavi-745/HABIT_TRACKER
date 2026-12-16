@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow Dashboard</title>
+    <link rel="stylesheet" href="{% static 'habits/style.css' %}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: #29234d;
+            background:
+                radial-gradient(ellipse at 82% 0%, rgba(255, 215, 232, 0.62), transparent 34rem),
+                linear-gradient(135deg, #f8f6ff 0%, #f5f2ff 52%, #eef6ff 100%);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 238px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .app-sidebar {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 28px 18px 22px;
+            color: #fff;
+            background: linear-gradient(165deg, #6546d8 0%, #8059df 55%, #a174e9 100%);
+            box-shadow: 10px 0 36px rgba(79, 55, 144, 0.13);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin: 0 0 42px 6px;
+            color: #fff;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            color: #6243c8;
+            background: #fff;
+            border-radius: 13px;
+            box-shadow: 0 7px 18px rgba(45, 28, 99, 0.17);
+            font-size: 20px;
+        }
+
+        .nav-label {
+            margin: 0 12px 12px;
+            color: #e4d9ff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .app-nav {
+            display: grid;
+            gap: 7px;
+        }
+
+        .app-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: #f0eaff;
+            border-radius: 13px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 180ms ease, transform 180ms ease;
+        }
+
+        .app-nav a:hover,
+        .app-nav a.active {
+            color: #5737bd;
+            background: #fff;
+            transform: translateX(3px);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-spacer {
+            flex: 1;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 18px 2px 14px;
+            padding: 13px 10px;
+            background: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 15px;
+        }
+
+        .profile-avatar {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            place-items: center;
+            color: #6546d8;
+            background: #f2eaff;
+            border-radius: 50%;
+            font-weight: 800;
+        }
+
+        .profile-name {
+            overflow: hidden;
+            font-size: 12px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-caption {
+            margin-top: 3px;
+            color: #e4d9ff;
+            font-size: 11px;
+        }
+
+        .sign-out-button {
+            width: 100%;
+            padding: 11px 13px;
+            color: #f0eaff;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            border-radius: 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 180ms ease, color 180ms ease;
+        }
+
+        .sign-out-button:hover {
+            color: #5737bd;
+            background: #fff;
+        }
+
+        .dashboard-main {
+            width: 100%;
+            min-width: 0;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 38px clamp(18px, 4vw, 58px) 60px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            margin-bottom: 7px;
+            color: #876fd0;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        .page-title {
+            margin: 0;
+            color: #29234d;
+            font-size: clamp(26px, 3vw, 36px);
+            letter-spacing: -1.2px;
+        }
+
+        .today-chip {
+            padding: 10px 15px;
+            color: #6853b2;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid #e5def9;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .welcome-banner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+            overflow: hidden;
+            margin-bottom: 23px;
+            padding: 27px 30px;
+            background: linear-gradient(110deg, #eee8ff, #fff0f5 65%, #fff8e9);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 22px;
+            box-shadow: 0 12px 34px rgba(99, 77, 158, 0.08);
+            animation: enter 500ms ease both;
+        }
+
+        .welcome-banner::after {
+            position: absolute;
+            top: -60px;
+            right: 12%;
+            width: 180px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 50%;
+            content: "";
+        }
+
+        .welcome-copy {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-copy h2 {
+            margin: 0 0 8px;
+            color: #382d69;
+            font-size: clamp(19px, 2.4vw, 25px);
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-copy p {
+            margin: 0;
+            color: #746b91;
+            font-size: 14px;
+        }
+
+        .banner-quote {
+            position: relative;
+            z-index: 1;
+            max-width: 200px;
+            color: #7058b9;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.5;
+            text-align: right;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 23px;
+        }
+
+        .summary-card {
+            min-width: 0;
+            padding: 19px 20px 17px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid #eee9fa;
+            border-radius: 18px;
+            box-shadow: 0 10px 28px rgba(67, 55, 110, 0.055);
+            animation: enter 500ms ease both;
+            transition: transform 180ms ease, box-shadow 180ms ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 32px rgba(67, 55, 110, 0.1);
+        }
+
+        .summary-card:nth-child(2) {
+            animation-delay: 80ms;
+        }
+
+        .summary-card:nth-child(3) {
+            animation-delay: 160ms;
+        }
+
+        .summary-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .summary-label {
+            color: #756d8e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .summary-icon {
+            display: grid;
+            width: 31px;
+            height: 31px;
+            place-items: center;
+            border-radius: 11px;
+            font-size: 15px;
+        }
+
+        .summary-card.daily .summary-icon {
+            color: #c45083;
+            background: #ffe8f0;
+        }
+
+        .summary-card.weekly .summary-icon {
+            color: #527cb8;
+            background: #e6f1ff;
+        }
+
+        .summary-card.monthly .summary-icon {
+            color: #548968;
+            background: #e4f6e8;
+        }
+
+        .summary-value-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .summary-value {
+            color: #302956;
+            font-size: 31px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .summary-subtitle {
+            color: #878099;
+            font-size: 11px;
+        }
+
+        .summary-track {
+            height: 7px;
+            overflow: hidden;
+            margin-top: 13px;
+            background: #f0edf5;
+            border-radius: 99px;
+        }
+
+        .summary-fill {
+            height: 100%;
+            border-radius: inherit;
+            transition: width 450ms ease;
+        }
+
+        .daily .summary-fill {
+            background: linear-gradient(90deg, #e995b5, #cf6c9c);
+        }
+
+        .weekly .summary-fill {
+            background: linear-gradient(90deg, #88b7ea, #638acb);
+        }
+
+        .monthly .summary-fill {
+            background: linear-gradient(90deg, #93d6a5, #5ca878);
+        }
+
+        .panel {
+            margin-bottom: 23px;
+            padding: 23px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #eee9fa;
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(67, 55, 110, 0.06);
+            animation: enter 550ms ease both;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            color: #342d58;
+            font-size: 19px;
+            letter-spacing: -0.3px;
+        }
+
+        .panel-heading p {
+            margin: 6px 0 0;
+            color: #89839c;
+            font-size: 12px;
+        }
+
+        .month-label {
+            flex: 0 0 auto;
+            padding: 8px 12px;
+            color: #715cb7;
+            background: #f4f0ff;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .grid-legend {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 0 0 13px;
+            color: #817a93;
+            font-size: 11px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border: 1px solid #c9c2d8;
+            border-radius: 50%;
+        }
+
+        .legend-dot.done {
+            background: #8d78dc;
+            border-color: #8d78dc;
+        }
+
+        .table-scroll {
+            overflow: auto;
+            border: 1px solid #f0ecf7;
+            border-radius: 14px;
+            scrollbar-color: #c9bdf1 #f7f5fb;
+            scrollbar-width: thin;
+        }
+
+        .tracker-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 12px;
+        }
+
+        .tracker-table th,
+        .tracker-table td {
+            height: 42px;
+            padding: 5px;
+            border-bottom: 1px solid #f0edf6;
+            text-align: center;
+        }
+
+        .tracker-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            height: 38px;
+            color: #827a95;
+            background: #faf9fd;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .tracker-table .habit-column {
+            position: sticky;
+            left: 0;
+            z-index: 3;
+            width: 198px;
+            min-width: 198px;
+            padding-left: 14px;
+            background: #fff;
+            text-align: left;
+        }
+
+        .tracker-table thead .habit-column {
+            z-index: 4;
+            background: #faf9fd;
+        }
+
+        .tracker-table .day-column {
+            width: 34px;
+            min-width: 34px;
+        }
+
+        .tracker-table .progress-column {
+            position: sticky;
+            right: 0;
+            z-index: 3;
+            width: 88px;
+            min-width: 88px;
+            background: #fff;
+        }
+
+        .tracker-table thead .progress-column {
+            z-index: 4;
+            background: #faf9fd;
+        }
+
+        .tracker-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .tracker-table tbody tr:hover td {
+            background-color: #fcfbff;
+        }
+
+        .tracker-table tbody tr:hover .habit-column,
+        .tracker-table tbody tr:hover .progress-column {
+            background-color: #fcfbff;
+        }
+
+        .tracker-habit-name {
+            display: block;
+            overflow: hidden;
+            color: #3c355e;
+            font-size: 12px;
+            font-weight: 750;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tracker-habit-schedule {
+            display: block;
+            margin-top: 3px;
+            color: #9992aa;
+            font-size: 10px;
+        }
+
+        .day-dot {
+            display: inline-grid;
+            width: 21px;
+            height: 21px;
+            place-items: center;
+            border: 1.5px solid #dcd7e7;
+            border-radius: 50%;
+            color: transparent;
+            font-size: 12px;
+            font-weight: 900;
+            vertical-align: middle;
+        }
+
+        .day-dot.completed {
+            color: #fff;
+            background: #8d78dc;
+            border-color: #8d78dc;
+            box-shadow: 0 2px 7px rgba(111, 87, 190, 0.22);
+        }
+
+        .tracker-table tbody tr:nth-child(3n + 2) .day-dot.completed {
+            background: #73ad91;
+            border-color: #73ad91;
+        }
+
+        .tracker-table tbody tr:nth-child(3n) .day-dot.completed {
+            background: #d986a7;
+            border-color: #d986a7;
+        }
+
+        .day-dot.unscheduled {
+            opacity: 0.36;
+            border-style: dashed;
+        }
+
+        .day-dot.today {
+            outline: 2px solid #f0a7c3;
+            outline-offset: 2px;
+        }
+
+        .habit-progress-value {
+            color: #6b58b1;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .empty-tracker {
+            padding: 30px;
+            color: #817a93;
+            text-align: center;
+        }
+
+        .habits-heading {
+            align-items: center;
+        }
+
+        .add-habit-toggle {
+            flex: 0 0 auto;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .add-habit-toggle::-webkit-details-marker {
+            display: none;
+        }
+
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 10px 16px;
+            color: #fff;
+            background: linear-gradient(120deg, #795bd0, #9b79e0);
+            border: 0;
+            border-radius: 11px;
+            box-shadow: 0 6px 16px rgba(106, 77, 184, 0.18);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 180ms ease, box-shadow 180ms ease;
+        }
+
+        .primary-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(106, 77, 184, 0.24);
+        }
+
+        .habit-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin: 16px 0 20px;
+            padding: 18px;
+            background: #faf9fe;
+            border: 1px solid #eee9f8;
+            border-radius: 15px;
+            animation: enter 220ms ease both;
+        }
+
+        .form-field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .form-field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-field label,
+        .form-label {
+            color: #675a91;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .form-field input,
+        .form-field textarea {
+            width: 100%;
+            min-height: 41px;
+            padding: 10px 12px;
+            color: #332b56;
+            background: #fff;
+            border: 1px solid #e3ddef;
+            border-radius: 10px;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .form-field textarea {
+            min-height: 72px;
+            resize: vertical;
+        }
+
+        .weekday-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .weekday-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 9px;
+            color: #675a91;
+            background: #fff;
+            border: 1px solid #e5deef;
+            border-radius: 9px;
+            font-size: 11px;
+        }
+
+        .weekday-option input {
+            accent-color: #795bd0;
+        }
+
+        .form-actions {
+            display: flex;
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .secondary-button {
+            padding: 9px 14px;
+            color: #675a91;
+            background: #fff;
+            border: 1px solid #e3ddef;
+            border-radius: 10px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .habit-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .habit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 15px;
+            background: #fcfbff;
+            border: 1px solid #f0ecf7;
+            border-radius: 14px;
+            transition: border-color 180ms ease, transform 180ms ease;
+        }
+
+        .habit-item:hover {
+            transform: translateY(-1px);
+            border-color: #d7cdf2;
+        }
+
+        .habit-item-main {
+            min-width: 0;
+        }
+
+        .habit-name {
+            margin: 0;
+            color: #3c355e;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .habit-description,
+        .habit-reminder {
+            margin: 4px 0 0;
+            color: #8a839b;
+            font-size: 11px;
+        }
+
+        .habit-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
+
+        .complete-button {
+            padding: 9px 13px;
+            color: #fff;
+            background: #7158c6;
+            border: 0;
+            border-radius: 9px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .completed-badge {
+            padding: 8px 11px;
+            color: #35784d;
+            background: #e6f6eb;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .delete-button {
+            padding: 8px 11px;
+            color: #a64b66;
+            background: #fff0f3;
+            border: 1px solid #f7d8e0;
+            border-radius: 9px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .success-message {
+            margin-bottom: 16px;
+            padding: 12px 15px;
+            color: #35784d;
+            background: #e6f6eb;
+            border: 1px solid #c5e9d0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .empty-habits {
+            padding: 25px;
+            color: #817a93;
+            background: #fcfbff;
+            border: 1px dashed #ded7ea;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        @keyframes enter {
+            from {
+                opacity: 0;
+                transform: translateY(9px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body[data-theme="dark"] {
+            color: #f3f4f6;
+            background: #111827;
+        }
+
+        body[data-theme="dark"] .welcome-banner,
+        body[data-theme="dark"] .summary-card,
+        body[data-theme="dark"] .panel {
+            color: #f3f4f6;
+            background: #1f2937;
+            border-color: #374151;
+        }
+
+        body[data-theme="dark"] .welcome-copy h2,
+        body[data-theme="dark"] .page-title,
+        body[data-theme="dark"] .panel-heading h2,
+        body[data-theme="dark"] .summary-value,
+        body[data-theme="dark"] .tracker-habit-name,
+        body[data-theme="dark"] .habit-name {
+            color: #f3f4f6;
+        }
+
+        body[data-theme="dark"] .welcome-copy p,
+        body[data-theme="dark"] .panel-heading p,
+        body[data-theme="dark"] .summary-label,
+        body[data-theme="dark"] .summary-subtitle,
+        body[data-theme="dark"] .grid-legend,
+        body[data-theme="dark"] .tracker-habit-schedule,
+        body[data-theme="dark"] .habit-description,
+        body[data-theme="dark"] .habit-reminder {
+            color: #cbd5e1;
+        }
+
+        body[data-theme="dark"] .today-chip,
+        body[data-theme="dark"] .month-label {
+            color: #ddd6fe;
+            background: #312e4e;
+            border-color: #4b4568;
+        }
+
+        body[data-theme="dark"] .table-scroll {
+            border-color: #374151;
+        }
+
+        body[data-theme="dark"] .tracker-table th,
+        body[data-theme="dark"] .tracker-table td {
+            border-color: #374151;
+        }
+
+        body[data-theme="dark"] .tracker-table thead th,
+        body[data-theme="dark"] .tracker-table thead .habit-column,
+        body[data-theme="dark"] .tracker-table thead .progress-column {
+            color: #cbd5e1;
+            background: #273449;
+        }
+
+        body[data-theme="dark"] .tracker-table .habit-column,
+        body[data-theme="dark"] .tracker-table .progress-column {
+            background: #1f2937;
+        }
+
+        body[data-theme="dark"] .tracker-table tbody tr:hover td,
+        body[data-theme="dark"] .tracker-table tbody tr:hover .habit-column,
+        body[data-theme="dark"] .tracker-table tbody tr:hover .progress-column,
+        body[data-theme="dark"] .habit-item,
+        body[data-theme="dark"] .habit-form,
+        body[data-theme="dark"] .empty-habits {
+            background: #273449;
+        }
+
+        body[data-theme="dark"] .habit-progress-value,
+        body[data-theme="dark"] .form-field label,
+        body[data-theme="dark"] .form-label {
+            color: #c4b5fd;
+        }
+
+        body[data-theme="dark"] .habit-form {
+            border-color: #374151;
+        }
+
+        body[data-theme="dark"] .form-field input,
+        body[data-theme="dark"] .form-field textarea,
+        body[data-theme="dark"] .weekday-option,
+        body[data-theme="dark"] .secondary-button {
+            color: #f3f4f6;
+            background: #111827;
+            border-color: #4b5563;
+        }
+
+        body[data-theme="dark"] .weekday-option {
+            color: #c4b5fd;
+        }
+
+        @media (max-width: 900px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .app-sidebar {
+                min-height: auto;
+                padding: 15px 18px;
+                border-radius: 0 0 20px 20px;
+            }
+
+            .brand {
+                margin: 0 0 13px;
+            }
+
+            .nav-label,
+            .sidebar-spacer,
+            .sidebar-profile {
+                display: none;
+            }
+
+            .sign-out-form {
+                display: block;
+                margin-top: 9px;
+            }
+
+            .sign-out-button {
+                width: auto;
+                padding: 8px 12px;
+            }
+
+            .app-nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 6px;
+            }
+
+            .app-nav a {
+                flex: 0 0 auto;
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+
+            .dashboard-main {
+                padding-top: 26px;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                margin-bottom: 20px;
+            }
+
+            .welcome-banner {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 22px;
+            }
+
+            .banner-quote {
+                text-align: left;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 15px 17px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .panel-heading {
+                align-items: flex-start;
+            }
+
+            .tracker-table .habit-column {
+                width: 150px;
+                min-width: 150px;
+            }
+
+            .habit-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-field.full-width,
+            .form-actions {
+                grid-column: auto;
+            }
+
+            .habit-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body data-theme="{{ request.session.theme|default:'light' }}">
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">H</span>
+                <span>HabitFlow</span>
+            </div>
+            <p class="nav-label">Workspace</p>
+            <nav class="app-nav" aria-label="Main navigation">
+                <a class="active" href="{% url 'dashboard' %}"><span class="nav-icon" aria-hidden="true">▦</span>Dashboard</a>
+                <a href="{% url 'my_habits' %}"><span class="nav-icon" aria-hidden="true">✦</span>My Habits</a>
+                <a href="{% url 'calendar' %}"><span class="nav-icon" aria-hidden="true">▣</span>Calendar</a>
+                <a href="{% url 'statistics' %}"><span class="nav-icon" aria-hidden="true">◴</span>Statistics</a>
+                <a href="{% url 'settings' %}"><span class="nav-icon" aria-hidden="true">⚙</span>Settings</a>
+            </nav>
+            <div class="sidebar-spacer"></div>
+            <div class="sidebar-profile">
+                <span class="profile-avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+                <div>
+                    <div class="profile-name">{{ request.user.username }}</div>
+                    <div class="profile-caption">Your habit journey</div>
+                </div>
+            </div>
+            <form class="sign-out-form" method="POST" action="{% url 'sign_out' %}">
+                {% csrf_token %}
+                <button class="sign-out-button" type="submit">Sign out</button>
+            </form>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">A little progress adds up</p>
+                    <h1 class="page-title">Your habit journey</h1>
+                </div>
+                <time class="today-chip" datetime="{{ today|date:'Y-m-d' }}">{{ today|date:"l, F j" }}</time>
+            </header>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="success-message" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <section class="welcome-banner" aria-label="Welcome">
+                <div class="welcome-copy">
+                    <h2>Small steps, meaningful change.</h2>
+                    <p>Keep showing up for the routines that matter to you.</p>
+                </div>
+                <p class="banner-quote">Consistency turns small choices into lasting change.</p>
+            </section>
+
+            <section class="summary-grid" aria-label="Habit progress summaries">
+                <article class="summary-card daily">
+                    <div class="summary-top">
+                        <span class="summary-label">Today's progress</span>
+                        <span class="summary-icon" aria-hidden="true">☀</span>
+                    </div>
+                    <div class="summary-value-row">
+                        <strong class="summary-value">{{ daily_progress.percentage }}%</strong>
+                        <span class="summary-subtitle">{{ daily_progress.completed }} of {{ daily_progress.scheduled }} scheduled</span>
+                    </div>
+                    <div class="summary-track" role="progressbar" aria-label="Today's progress" aria-valuenow="{{ daily_progress.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="summary-fill" style="width: {{ daily_progress.percentage }}%;"></div>
+                    </div>
+                </article>
+                <article class="summary-card weekly">
+                    <div class="summary-top">
+                        <span class="summary-label">This week's progress</span>
+                        <span class="summary-icon" aria-hidden="true">↗</span>
+                    </div>
+                    <div class="summary-value-row">
+                        <strong class="summary-value">{{ weekly_progress.percentage }}%</strong>
+                        <span class="summary-subtitle">{{ weekly_progress.completed }} of {{ weekly_progress.scheduled }} scheduled</span>
+                    </div>
+                    <div class="summary-track" role="progressbar" aria-label="This week's progress" aria-valuenow="{{ weekly_progress.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="summary-fill" style="width: {{ weekly_progress.percentage }}%;"></div>
+                    </div>
+                </article>
+                <article class="summary-card monthly">
+                    <div class="summary-top">
+                        <span class="summary-label">This month's progress</span>
+                        <span class="summary-icon" aria-hidden="true">✿</span>
+                    </div>
+                    <div class="summary-value-row">
+                        <strong class="summary-value">{{ monthly_progress.percentage }}%</strong>
+                        <span class="summary-subtitle">{{ monthly_progress.completed }} of {{ monthly_progress.scheduled }} scheduled</span>
+                    </div>
+                    <div class="summary-track" role="progressbar" aria-label="This month's progress" aria-valuenow="{{ monthly_progress.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="summary-fill" style="width: {{ monthly_progress.percentage }}%;"></div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel" aria-labelledby="tracker-title">
+                <div class="panel-heading">
+                    <div>
+                        <h2 id="tracker-title">Monthly habit tracker</h2>
+                        <p>See your consistency day by day. Circles show saved completions and are display-only.</p>
+                    </div>
+                    <span class="month-label">{{ month_name }} {{ month_year }}</span>
+                </div>
+                <div class="grid-legend" aria-label="Tracker legend">
+                    <span class="legend-item"><span class="legend-dot done"></span>Completed</span>
+                    <span class="legend-item"><span class="legend-dot"></span>Scheduled</span>
+                    <span class="legend-item"><span class="legend-dot" style="border-style: dashed; opacity: .5;"></span>Not scheduled</span>
+                </div>
+                {% if habits %}
+                    <div class="table-scroll" tabindex="0" aria-label="Monthly habit tracker. Scroll horizontally to see all days.">
+                        <table class="tracker-table">
+                            <thead>
+                                <tr>
+                                    <th class="habit-column" scope="col">Habit</th>
+                                    {% for day in month_days %}
+                                        <th class="day-column" scope="col" title="{{ day|date:'l, F j' }}">{{ day|date:"j" }}</th>
+                                    {% endfor %}
+                                    <th class="progress-column" scope="col">Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for habit in habits %}
+                                    <tr>
+                                        <th class="habit-column" scope="row">
+                                            <span class="tracker-habit-name">{{ habit.name }}</span>
+                                            <span class="tracker-habit-schedule">
+                                                {% if habit.days_of_week %}
+                                                    {{ habit.days_of_week|join:", " }}
+                                                {% else %}
+                                                    Every day
+                                                {% endif %}
+                                            </span>
+                                        </th>
+                                        {% for cell in habit.month_cells %}
+                                            <td>
+                                                {% if cell.is_completed %}
+                                                    <span class="day-dot completed{% if cell.is_today %} today{% endif %}" role="img" aria-label="{{ cell.date|date:'l, F j' }}: completed" title="{{ cell.date|date:'D, M j' }} — completed">&#10003;</span>
+                                                {% elif cell.is_scheduled %}
+                                                    <span class="day-dot{% if cell.is_today %} today{% endif %}" role="img" aria-label="{{ cell.date|date:'l, F j' }}: not completed" title="{{ cell.date|date:'D, M j' }} — not completed"></span>
+                                                {% else %}
+                                                    <span class="day-dot unscheduled{% if cell.is_today %} today{% endif %}" role="img" aria-label="{{ cell.date|date:'l, F j' }}: not scheduled" title="{{ cell.date|date:'D, M j' }} — not scheduled"></span>
+                                                {% endif %}
+                                            </td>
+                                        {% endfor %}
+                                        <td class="progress-column">
+                                            <span class="habit-progress-value">{{ habit.month_progress.percentage }}%</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-tracker">Add your first habit below to see it appear in your monthly tracker.</div>
+                {% endif %}
+            </section>
+
+            <section class="panel" aria-labelledby="habits-title">
+                <div class="panel-heading habits-heading">
+                    <div>
+                        <h2 id="habits-title">Your habits</h2>
+                        <p>{{ total_habits }} habit{{ total_habits|pluralize }} · {{ completed_habits }} completed today</p>
+                    </div>
+                    <details>
+                        <summary class="add-habit-toggle primary-button">+ Add a habit</summary>
+                        <form class="habit-form" method="POST" action="{% url 'add_habit' %}">
+                            {% csrf_token %}
+                            <div class="form-field">
+                                <label for="habit-name">Habit name</label>
+                                <input id="habit-name" type="text" name="name" maxlength="100" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="reminder-time">Reminder time</label>
+                                <input id="reminder-time" type="time" name="reminder_time">
+                            </div>
+                            <div class="form-field full-width">
+                                <label for="habit-description">Description</label>
+                                <textarea id="habit-description" name="description"></textarea>
+                            </div>
+                            <div class="form-field full-width">
+                                <span class="form-label">Repeat on (leave blank for every day)</span>
+                                <div class="weekday-options">
+                                    <label class="weekday-option"><input type="checkbox" name="days_of_week" value="Monday">Mon</label>
+                                    <label class="weekday-option"><input type="checkbox" name="days_of_week" value="Tuesday">Tue</label>
+                                    <label class="weekday-option"><input type="checkbox" name="days_of_week" value="Wednesday">Wed</label>
+                                    <label class="weekday-option"><input type="checkbox" name="days_of_week" value="Thursday">Thu</label>
+                                    <label class="weekday-option"><input type="checkbox" name="days_of_week" value="Friday">Fri</label>
+                                    <label class="weekday-option"><input type="checkbox" name="days_of_week" value="Saturday">Sat</label>
+                                    <label class="weekday-option"><input type="checkbox" name="days_of_week" value="Sunday">Sun</label>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="secondary-button" type="reset">Clear</button>
+                                <button class="primary-button" type="submit">Save habit</button>
+                            </div>
+                        </form>
+                    </details>
+                </div>
+                <div class="habit-list">
+                    {% for habit in habits %}
+                        <article class="habit-item">
+                            <div class="habit-item-main">
+                                <p class="habit-name">{{ habit.name }}</p>
+                                {% if habit.description %}
+                                    <p class="habit-description">{{ habit.description }}</p>
+                                {% endif %}
+                                {% if habit.reminder_time %}
+                                    <p class="habit-reminder">Reminder at {{ habit.reminder_time|time:"h:i A" }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="habit-actions">
+                                {% if habit.is_completed %}
+                                    <span class="completed-badge">Done today</span>
+                                    <form method="POST" action="{% url 'delete_habit' habit.id %}">
+                                        {% csrf_token %}
+                                        <button class="delete-button" type="submit" onclick="return confirm('Delete this completed habit?');">Delete</button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST" action="{% url 'complete_habit' habit.id %}">
+                                        {% csrf_token %}
+                                        <button class="complete-button" type="submit">Mark done</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="empty-habits">No habits yet. Add one above and start building your routine.</div>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

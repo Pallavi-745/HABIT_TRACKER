@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Habits - HabitFlow</title>
+    <link rel="stylesheet" href="{% static 'habits/style.css' %}">
+    <style>
+        .habit-page {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .habit-page-main {
+            padding: 40px;
+        }
+
+        .habit-page-title {
+            margin-bottom: 28px;
+            font-size: 36px;
+        }
+
+        .habit-page-section {
+            margin-bottom: 24px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(139, 92, 246, 0.12);
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(76, 29, 149, 0.08);
+        }
+
+        .habit-page-section h2 {
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 800px) {
+            .habit-page {
+                grid-template-columns: 1fr;
+            }
+
+            .habit-page-main {
+                padding: 24px 16px;
+            }
+
+            .habit-page-title {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="{{ request.session.theme|default:'light' }}">
+    <div class="habit-page">
+        <aside class="sidebar">
+            <div class="brand">HabitFlow</div>
+            <nav>
+                <ul class="menu">
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="active"><a href="{% url 'my_habits' %}">My Habits</a></li>
+                    <li><a href="{% url 'calendar' %}">Calendar</a></li>
+                    <li><a href="#">Statistics</a></li>
+                    <li><a href="{% url 'settings' %}">Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="habit-page-main">
+            <h1 class="habit-page-title">My Habits</h1>
+            <section class="habit-page-section">
+                <h2>Your Habits</h2>
+                <div class="habit-list">
+                    {% for habit in habits %}
+                        <article class="habit-item">
+                            <div>
+                                <p class="habit-name">{{ habit.name }}</p>
+                                {% if habit.description %}
+                                    <p class="habit-description">{{ habit.description }}</p>
+                                {% endif %}
+                            </div>
+                            <time class="habit-date">{{ habit.created_at|date:"M d, Y" }}</time>
+                        </article>
+                    {% empty %}
+                        <p class="empty-state">No habits have been added yet.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

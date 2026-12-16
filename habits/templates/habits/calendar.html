@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar - HabitFlow</title>
+    <link rel="stylesheet" href="{% static 'habits/style.css' %}">
+    <style>
+        .calendar-page {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .calendar-main {
+            padding: 40px;
+        }
+
+        .calendar-card {
+            max-width: 900px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(139, 92, 246, 0.12);
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(76, 29, 149, 0.08);
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .calendar-header h1 {
+            font-size: 30px;
+            text-align: center;
+        }
+
+        .calendar-nav {
+            min-width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            border-radius: 999px;
+            box-shadow: 0 8px 18px rgba(124, 58, 237, 0.22);
+            font-size: 20px;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .calendar-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px rgba(124, 58, 237, 0.30);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .weekday {
+            padding: 8px 4px;
+            color: #6d28d9;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .calendar-day {
+            min-height: 92px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 12px;
+            color: #312e81;
+            background: #f8f7ff;
+            border: 1px solid #ede9fe;
+            border-radius: 14px;
+            font-weight: bold;
+        }
+
+        .calendar-day.empty {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .calendar-day.today {
+            color: white;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            border-color: #7c3aed;
+            box-shadow: 0 8px 18px rgba(124, 58, 237, 0.25);
+        }
+
+        @media (max-width: 800px) {
+            .calendar-page {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-main {
+                padding: 24px 16px;
+            }
+
+            .calendar-card {
+                padding: 14px;
+            }
+
+            .calendar-header h1 {
+                font-size: 22px;
+            }
+
+            .calendar-grid {
+                gap: 4px;
+            }
+
+            .calendar-day {
+                min-height: 58px;
+                padding-top: 8px;
+                border-radius: 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="{{ request.session.theme|default:'light' }}">
+    <div class="calendar-page">
+        <aside class="sidebar">
+            <div class="brand">HabitFlow</div>
+            <nav>
+                <ul class="menu">
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'my_habits' %}">My Habits</a></li>
+                    <li class="active"><a href="{% url 'calendar' %}">Calendar</a></li>
+                    <li><a href="#">Statistics</a></li>
+                    <li><a href="{% url 'settings' %}">Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="calendar-main">
+            <section class="calendar-card">
+                <div class="calendar-header">
+                    <a class="calendar-nav" href="{% url 'calendar' %}?year={{ previous_year }}&amp;month={{ previous_month }}" aria-label="Previous month">&#8249;</a>
+                    <h1>{{ month_name }} {{ year }}</h1>
+                    <a class="calendar-nav" href="{% url 'calendar' %}?year={{ next_year }}&amp;month={{ next_month }}" aria-label="Next month">&#8250;</a>
+                </div>
+
+                <div class="calendar-grid">
+                    <div class="weekday">Sun</div>
+                    <div class="weekday">Mon</div>
+                    <div class="weekday">Tue</div>
+                    <div class="weekday">Wed</div>
+                    <div class="weekday">Thu</div>
+                    <div class="weekday">Fri</div>
+                    <div class="weekday">Sat</div>
+
+                    {% for week in calendar_weeks %}
+                        {% for date_cell in week %}
+                            {% if date_cell.day == 0 %}
+                                <div class="calendar-day empty"></div>
+                            {% elif date_cell.is_today %}
+                                <div class="calendar-day today">{{ date_cell.day }}</div>
+                            {% else %}
+                                <div class="calendar-day">{{ date_cell.day }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

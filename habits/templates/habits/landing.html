@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow | Build better habits</title>
+    <link rel="stylesheet" href="{% static 'habits/style.css' %}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 24px;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: #30284f;
+            background:
+                radial-gradient(ellipse at 16% 12%, rgba(255, 218, 233, 0.8), transparent 30rem),
+                radial-gradient(ellipse at 88% 26%, rgba(216, 233, 255, 0.82), transparent 32rem),
+                linear-gradient(135deg, #fff9f5 0%, #f5f0ff 48%, #eff8ff 100%);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .landing-shell {
+            width: min(1120px, calc(100% - 44px));
+            margin: 0 auto;
+        }
+
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 82px;
+        }
+
+        .site-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #42346c;
+            font-size: 21px;
+            font-weight: 850;
+            letter-spacing: -0.7px;
+            text-decoration: none;
+        }
+
+        .site-brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(140deg, #9976dc, #ed9db6);
+            border-radius: 13px;
+            box-shadow: 0 8px 18px rgba(145, 105, 190, 0.2);
+            font-size: 19px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 43px;
+            padding: 10px 17px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+        }
+
+        .button-outline {
+            color: #65558f;
+            background: rgba(255, 255, 255, 0.65);
+            border-color: #e6deef;
+        }
+
+        .button-outline:hover {
+            background: #fff;
+            box-shadow: 0 7px 18px rgba(77, 60, 120, 0.08);
+        }
+
+        .button-primary {
+            color: #fff;
+            background: linear-gradient(120deg, #8063ce, #aa82df 65%, #d992b3);
+            box-shadow: 0 9px 22px rgba(128, 99, 206, 0.22);
+        }
+
+        .button-primary:hover {
+            box-shadow: 0 13px 26px rgba(128, 99, 206, 0.3);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(340px, 0.9fr);
+            align-items: center;
+            gap: clamp(35px, 7vw, 88px);
+            min-height: 565px;
+            padding: 35px 0 50px;
+        }
+
+        .hero-copy {
+            animation: rise-in 650ms ease both;
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 20px;
+            padding: 8px 12px;
+            color: #765dba;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(222, 211, 243, 0.85);
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .hero-kicker-mark {
+            color: #dd89a9;
+            font-size: 15px;
+        }
+
+        .hero h1 {
+            max-width: 610px;
+            margin: 0;
+            color: #352b58;
+            font-size: clamp(42px, 5.3vw, 67px);
+            font-weight: 850;
+            letter-spacing: -3.2px;
+            line-height: 1.06;
+        }
+
+        .hero h1 span {
+            color: #8b70d0;
+        }
+
+        .hero-description {
+            max-width: 475px;
+            margin: 22px 0 27px;
+            color: #766d8e;
+            font-size: 16px;
+            line-height: 1.75;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hero-actions .button {
+            min-height: 48px;
+            padding: 12px 21px;
+        }
+
+        .hero-note {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 27px;
+            color: #827a95;
+            font-size: 12px;
+        }
+
+        .avatar-stack {
+            display: flex;
+            padding-left: 4px;
+        }
+
+        .avatar-stack span {
+            display: grid;
+            width: 25px;
+            height: 25px;
+            margin-left: -4px;
+            place-items: center;
+            color: #fff;
+            border: 2px solid #fff9f8;
+            border-radius: 50%;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .avatar-stack span:nth-child(1) { background: #dfa0b8; }
+        .avatar-stack span:nth-child(2) { background: #9c8bd5; }
+        .avatar-stack span:nth-child(3) { background: #83bba2; }
+
+        .hero-art {
+            position: relative;
+            display: grid;
+            min-height: 420px;
+            place-items: center;
+            animation: rise-in 700ms 100ms ease both;
+        }
+
+        .art-orbit {
+            position: absolute;
+            width: 370px;
+            height: 370px;
+            border: 1px solid rgba(156, 133, 211, 0.16);
+            border-radius: 50%;
+        }
+
+        .art-orbit::before,
+        .art-orbit::after {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #f0abc1;
+            border: 4px solid rgba(255, 255, 255, 0.75);
+            border-radius: 50%;
+            content: "";
+        }
+
+        .art-orbit::before {
+            top: 26px;
+            left: 82px;
+        }
+
+        .art-orbit::after {
+            right: 24px;
+            bottom: 99px;
+            width: 10px;
+            height: 10px;
+            background: #9cc9b2;
+        }
+
+        .art-spark {
+            position: absolute;
+            color: #e7ae6f;
+            font-size: 25px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .spark-one {
+            top: 45px;
+            right: 44px;
+        }
+
+        .spark-two {
+            bottom: 55px;
+            left: 28px;
+            color: #d592b0;
+            font-size: 19px;
+            animation-delay: 600ms;
+        }
+
+        .habit-preview {
+            position: relative;
+            z-index: 1;
+            width: min(100%, 350px);
+            padding: 22px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 25px 70px rgba(91, 73, 139, 0.17);
+            transform: rotate(-2deg);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .preview-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .preview-title {
+            color: #443963;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .preview-date {
+            margin-top: 4px;
+            color: #9a93a9;
+            font-size: 10px;
+        }
+
+        .streak-pill {
+            padding: 7px 9px;
+            color: #b56881;
+            background: #fff0f3;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .preview-progress {
+            margin-bottom: 19px;
+            padding: 14px;
+            background: linear-gradient(110deg, #f8f3ff, #fff2f5);
+            border-radius: 15px;
+        }
+
+        .preview-progress-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 9px;
+            color: #786b9c;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .preview-track {
+            height: 8px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 99px;
+        }
+
+        .preview-track span {
+            display: block;
+            width: 72%;
+            height: 100%;
+            background: linear-gradient(90deg, #9d83db, #e99db7);
+            border-radius: inherit;
+        }
+
+        .preview-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .preview-habit {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 11px;
+            background: #fff;
+            border: 1px solid #f1edf6;
+            border-radius: 13px;
+        }
+
+        .preview-check {
+            display: grid;
+            width: 27px;
+            height: 27px;
+            flex: 0 0 27px;
+            place-items: center;
+            color: #fff;
+            background: #a48bd9;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .preview-habit:nth-child(2) .preview-check {
+            background: #80b89a;
+        }
+
+        .preview-habit:nth-child(3) .preview-check {
+            color: #bd8a43;
+            background: #fff0cf;
+        }
+
+        .preview-habit-copy {
+            flex: 1;
+        }
+
+        .preview-habit-name {
+            color: #4a4263;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .preview-habit-time {
+            margin-top: 3px;
+            color: #a19aac;
+            font-size: 9px;
+        }
+
+        .preview-days {
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+            margin-top: 18px;
+        }
+
+        .preview-day {
+            display: grid;
+            gap: 6px;
+            place-items: center;
+            color: #9992a9;
+            font-size: 9px;
+        }
+
+        .preview-day span {
+            display: grid;
+            width: 24px;
+            height: 24px;
+            place-items: center;
+            color: #fff;
+            background: #8c77ce;
+            border-radius: 50%;
+            font-size: 10px;
+        }
+
+        .preview-day:nth-child(2) span,
+        .preview-day:nth-child(5) span {
+            background: #e6a1b9;
+        }
+
+        .preview-day:nth-child(4) span {
+            color: #b38a4a;
+            background: #fff0cf;
+        }
+
+        .floating-note {
+            position: absolute;
+            right: -2px;
+            bottom: 39px;
+            z-index: 2;
+            padding: 12px 15px;
+            color: #567d67;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #e6f0e9;
+            border-radius: 15px;
+            box-shadow: 0 12px 28px rgba(67, 55, 110, 0.1);
+            font-size: 11px;
+            font-weight: 800;
+            transform: rotate(3deg);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin: 4px 0 70px;
+        }
+
+        .feature-card {
+            padding: 19px;
+            background: rgba(255, 255, 255, 0.57);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 17px;
+            transition: transform 180ms ease, background 180ms ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.85);
+            transform: translateY(-3px);
+        }
+
+        .feature-icon {
+            display: grid;
+            width: 33px;
+            height: 33px;
+            margin-bottom: 11px;
+            place-items: center;
+            color: #795ebf;
+            background: #eee8ff;
+            border-radius: 11px;
+            font-size: 15px;
+        }
+
+        .feature-card:nth-child(2) .feature-icon {
+            color: #bd6f8c;
+            background: #ffebf1;
+        }
+
+        .feature-card:nth-child(3) .feature-icon {
+            color: #5e9874;
+            background: #e6f5ea;
+        }
+
+        .feature-card h2 {
+            margin: 0 0 6px;
+            color: #463b66;
+            font-size: 13px;
+        }
+
+        .feature-card p {
+            margin: 0;
+            color: #89819c;
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        .auth-section {
+            padding: 54px 0 70px;
+            border-top: 1px solid rgba(135, 117, 171, 0.14);
+        }
+
+        .auth-intro {
+            margin: 0 auto 25px;
+            text-align: center;
+        }
+
+        .auth-intro h2 {
+            margin: 0 0 8px;
+            color: #3e345f;
+            font-size: clamp(24px, 4vw, 34px);
+            letter-spacing: -1px;
+        }
+
+        .auth-intro p {
+            margin: 0;
+            color: #827a95;
+            font-size: 13px;
+        }
+
+        .auth-messages {
+            display: grid;
+            gap: 8px;
+            max-width: 720px;
+            margin: 0 auto 18px;
+        }
+
+        .auth-message {
+            padding: 12px 15px;
+            color: #9b425f;
+            background: #fff0f3;
+            border: 1px solid #f3d3dc;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .auth-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .auth-cards.single-view {
+            grid-template-columns: minmax(0, 460px);
+            justify-content: center;
+        }
+
+        .auth-card[hidden] {
+            display: none;
+        }
+
+        .auth-card {
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.83);
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(83, 66, 131, 0.08);
+            scroll-margin-top: 20px;
+        }
+
+        .auth-card h3 {
+            margin: 0 0 6px;
+            color: #473b69;
+            font-size: 18px;
+        }
+
+        .auth-card-intro {
+            margin: 0 0 18px;
+            color: #8a829b;
+            font-size: 12px;
+        }
+
+        .auth-form {
+            display: grid;
+            gap: 12px;
+        }
+
+        .auth-field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .auth-field label {
+            color: #665782;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .auth-field input {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            color: #372e57;
+            background: #fff;
+            border: 1px solid #e5deef;
+            border-radius: 10px;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .auth-field input:focus {
+            border-color: #a58cdd;
+            outline: 3px solid rgba(165, 140, 221, 0.16);
+        }
+
+        .auth-submit {
+            width: 100%;
+            min-height: 43px;
+            margin-top: 3px;
+        }
+
+        .forgot-password-link {
+            color: #7962b6;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .auth-form-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            color: #b6aec5;
+            font-size: 11px;
+        }
+
+        .auth-form-links a,
+        .auth-switch-link {
+            color: #7962b6;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .auth-form-links a:hover,
+        .auth-switch-link:hover {
+            color: #5d469e;
+        }
+
+        .auth-switch-link {
+            display: block;
+            margin-top: 13px;
+            text-align: center;
+        }
+
+        .page-footer {
+            padding: 0 0 28px;
+            color: #9690a5;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        @keyframes rise-in {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-9px) rotate(-1deg); }
+        }
+
+        body[data-theme="dark"] {
+            color: #f3f4f6;
+            background: linear-gradient(135deg, #151426, #1d2032 55%, #1a2835);
+        }
+
+        body[data-theme="dark"] .site-brand,
+        body[data-theme="dark"] .hero h1,
+        body[data-theme="dark"] .auth-intro h2,
+        body[data-theme="dark"] .feature-card h2,
+        body[data-theme="dark"] .auth-card h3 {
+            color: #f3f4f6;
+        }
+
+        body[data-theme="dark"] .hero-description,
+        body[data-theme="dark"] .hero-note,
+        body[data-theme="dark"] .feature-card p,
+        body[data-theme="dark"] .auth-intro p,
+        body[data-theme="dark"] .auth-card-intro {
+            color: #cbd5e1;
+        }
+
+        body[data-theme="dark"] .feature-card,
+        body[data-theme="dark"] .auth-card,
+        body[data-theme="dark"] .habit-preview {
+            background: rgba(31, 41, 55, 0.9);
+            border-color: #374151;
+        }
+
+        body[data-theme="dark"] .preview-title,
+        body[data-theme="dark"] .preview-habit-name {
+            color: #f3f4f6;
+        }
+
+        body[data-theme="dark"] .preview-habit {
+            background: #273449;
+            border-color: #374151;
+        }
+
+        body[data-theme="dark"] .auth-field label {
+            color: #ddd6fe;
+        }
+
+        body[data-theme="dark"] .auth-field input {
+            color: #f3f4f6;
+            background: #111827;
+            border-color: #4b5563;
+        }
+
+        @media (max-width: 800px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding-top: 45px;
+            }
+
+            .hero-copy {
+                text-align: center;
+            }
+
+            .hero-kicker,
+            .hero-actions,
+            .hero-note {
+                justify-content: center;
+            }
+
+            .hero-description {
+                margin-right: auto;
+                margin-left: auto;
+            }
+
+            .hero-art {
+                min-height: 370px;
+            }
+
+            .features {
+                margin-bottom: 52px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .landing-shell {
+                width: min(100% - 28px, 1120px);
+            }
+
+            .site-header {
+                min-height: 70px;
+            }
+
+            .site-brand {
+                font-size: 17px;
+            }
+
+            .site-brand-mark {
+                width: 33px;
+                height: 33px;
+            }
+
+            .header-actions {
+                gap: 6px;
+            }
+
+            .header-actions .button {
+                min-height: 37px;
+                padding: 8px 11px;
+                font-size: 11px;
+            }
+
+            .hero {
+                padding-top: 38px;
+            }
+
+            .hero h1 {
+                font-size: clamp(39px, 11vw, 54px);
+                letter-spacing: -2.3px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .hero-art {
+                min-height: 335px;
+                transform: scale(0.9);
+            }
+
+            .art-orbit {
+                width: 310px;
+                height: 310px;
+            }
+
+            .floating-note {
+                right: -10px;
+                bottom: 24px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+                gap: 9px;
+            }
+
+            .feature-card {
+                display: grid;
+                grid-template-columns: 37px minmax(0, 1fr);
+                column-gap: 10px;
+                align-items: center;
+                padding: 13px;
+            }
+
+            .feature-icon {
+                grid-row: span 2;
+                margin: 0;
+            }
+
+            .auth-section {
+                padding: 40px 0 48px;
+            }
+
+            .auth-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-card {
+                padding: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body data-theme="{{ request.session.theme|default:'light' }}">
+    <div class="landing-shell">
+        <header class="site-header">
+            <a class="site-brand" href="{% url 'landing' %}">
+                <span class="site-brand-mark" aria-hidden="true">H</span>
+                <span>HabitFlow</span>
+            </a>
+            <nav class="header-actions" aria-label="Account">
+                <a class="button button-outline" href="?form=signin#sign-in" data-auth-view="signin">Login</a>
+                <a class="button button-primary" href="?form=signup#sign-up" data-auth-view="signup">Sign Up</a>
+            </nav>
+        </header>
+
+        {% if messages %}
+            <div class="auth-messages" role="status">
+                {% for message in messages %}
+                    <p class="auth-message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <main>
+            <section class="hero">
+                <div class="hero-copy">
+                    <span class="hero-kicker"><span class="hero-kicker-mark" aria-hidden="true">✦</span>Make consistency feel good</span>
+                    <h1>Build Better Habits, <span>One Day at a Time</span></h1>
+                    <p class="hero-description">Create small routines that fit your life. Track your daily habits, celebrate your progress, and keep growing at your own pace.</p>
+                    <div class="hero-actions">
+                        <a class="button button-primary" href="?form=signup#sign-up" data-auth-view="signup">Get Started <span aria-hidden="true">&nbsp;→</span></a>
+                        <a class="button button-outline" href="?form=signin#sign-in" data-auth-view="signin">Login</a>
+                    </div>
+                    <div class="hero-note">
+                        <div class="avatar-stack" aria-hidden="true"><span>A</span><span>M</span><span>J</span></div>
+                        <span>A calmer way to build routines that last</span>
+                    </div>
+                </div>
+
+                <div class="hero-art" aria-label="HabitFlow tracker preview">
+                    <div class="art-orbit" aria-hidden="true"></div>
+                    <span class="art-spark spark-one" aria-hidden="true">✦</span>
+                    <span class="art-spark spark-two" aria-hidden="true">✧</span>
+                    <article class="habit-preview">
+                        <div class="preview-heading">
+                            <div>
+                                <div class="preview-title">Your little wins</div>
+                                <div class="preview-date">A fresh start, every day</div>
+                            </div>
+                            <span class="streak-pill">✦ 5 day streak</span>
+                        </div>
+                        <div class="preview-progress">
+                            <div class="preview-progress-line"><span>Today's progress</span><span>72%</span></div>
+                            <div class="preview-track"><span></span></div>
+                        </div>
+                        <div class="preview-list">
+                            <div class="preview-habit">
+                                <span class="preview-check" aria-hidden="true">✓</span>
+                                <div class="preview-habit-copy">
+                                    <div class="preview-habit-name">Morning stretch</div>
+                                    <div class="preview-habit-time">A gentle start</div>
+                                </div>
+                                <span aria-hidden="true">✿</span>
+                            </div>
+                            <div class="preview-habit">
+                                <span class="preview-check" aria-hidden="true">✓</span>
+                                <div class="preview-habit-copy">
+                                    <div class="preview-habit-name">Drink more water</div>
+                                    <div class="preview-habit-time">One glass at a time</div>
+                                </div>
+                                <span aria-hidden="true">♡</span>
+                            </div>
+                            <div class="preview-habit">
+                                <span class="preview-check" aria-hidden="true">·</span>
+                                <div class="preview-habit-copy">
+                                    <div class="preview-habit-name">Read for 10 minutes</div>
+                                    <div class="preview-habit-time">A little time for you</div>
+                                </div>
+                                <span aria-hidden="true">☼</span>
+                            </div>
+                        </div>
+                        <div class="preview-days" aria-label="Weekly habit streak illustration">
+                            <div class="preview-day">M<span>✓</span></div>
+                            <div class="preview-day">T<span>✓</span></div>
+                            <div class="preview-day">W<span>✓</span></div>
+                            <div class="preview-day">T<span>·</span></div>
+                            <div class="preview-day">F<span>✓</span></div>
+                            <div class="preview-day">S<span>·</span></div>
+                            <div class="preview-day">S<span>·</span></div>
+                        </div>
+                    </article>
+                    <div class="floating-note">Progress, not perfection</div>
+                </div>
+            </section>
+
+            <section class="features" aria-label="HabitFlow features">
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true">◷</span>
+                    <h2>Simple daily tracking</h2>
+                    <p>Keep your routines visible and easy to check in on.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true">♡</span>
+                    <h2>Celebrate your progress</h2>
+                    <p>Notice the small wins that make lasting change.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon" aria-hidden="true">✿</span>
+                    <h2>Grow at your own pace</h2>
+                    <p>Build a rhythm that feels right for your everyday life.</p>
+                </article>
+            </section>
+
+            <section class="auth-section" aria-labelledby="account-title">
+                <div class="auth-intro">
+                    <h2 id="account-title">Your next small step starts here</h2>
+                    <p>Sign in to pick up where you left off, or create an account to begin.</p>
+                </div>
+                <div class="auth-cards single-view">
+                    <section class="auth-card" id="sign-in" {% if active_form == 'signup' %}hidden{% endif %}>
+                        <h3>Welcome back</h3>
+                        <p class="auth-card-intro">Sign in to continue your habit journey.</p>
+                        <form class="auth-form" method="POST" action="{% url 'landing' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="signin">
+                            <div class="auth-field">
+                                <label for="signin-identifier">Username or email</label>
+                                <input id="signin-identifier" type="text" name="identifier" autocomplete="username" required>
+                            </div>
+                            <div class="auth-field">
+                                <label for="signin-password">Password</label>
+                                <input id="signin-password" type="password" name="password" autocomplete="current-password" required>
+                            </div>
+                            <button class="button button-primary auth-submit" type="submit">Login</button>
+                            <div class="auth-form-links">
+                                <a class="forgot-password-link" href="{% url 'password_reset' %}">Forgot password?</a>
+                                <span aria-hidden="true">·</span>
+                                <a href="?form=signup#sign-up" data-auth-view="signup">Sign Up</a>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="auth-card" id="sign-up" {% if active_form != 'signup' %}hidden{% endif %}>
+                        <h3>Create your account</h3>
+                        <p class="auth-card-intro">Start with a few details. Your habits are yours.</p>
+                        <form class="auth-form" method="POST" action="{% url 'landing' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="signup">
+                            <div class="auth-field">
+                                <label for="signup-username">Username</label>
+                                <input id="signup-username" type="text" name="username" autocomplete="username" required>
+                            </div>
+                            <div class="auth-field">
+                                <label for="signup-email">Email</label>
+                                <input id="signup-email" type="email" name="email" autocomplete="email" required>
+                            </div>
+                            <div class="auth-field">
+                                <label for="signup-password">Password</label>
+                                <input id="signup-password" type="password" name="password" autocomplete="new-password" required>
+                            </div>
+                            <div class="auth-field">
+                                <label for="signup-confirm-password">Confirm password</label>
+                                <input id="signup-confirm-password" type="password" name="confirm_password" autocomplete="new-password" required>
+                            </div>
+                            <button class="button button-primary auth-submit" type="submit">Sign Up</button>
+                            <a class="auth-switch-link" href="?form=signin#sign-in" data-auth-view="signin">Already have an account? Login</a>
+                        </form>
+                    </section>
+                </div>
+            </section>
+        </main>
+        <footer class="page-footer">HabitFlow · Build better habits, one day at a time.</footer>
+    </div>
+    <script>
+        const authCards = document.querySelector('.auth-cards');
+        const signInCard = document.getElementById('sign-in');
+        const signUpCard = document.getElementById('sign-up');
+        const accountTitle = document.getElementById('account-title');
+        const accountDescription = accountTitle.nextElementSibling;
+
+        document.querySelectorAll('[data-auth-view]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                const showSignUp = link.dataset.authView === 'signup';
+
+                signInCard.hidden = showSignUp;
+                signUpCard.hidden = !showSignUp;
+                authCards.classList.add('single-view');
+                accountTitle.textContent = showSignUp
+                    ? 'Create your HabitFlow account'
+                    : 'Welcome back to HabitFlow';
+                accountDescription.textContent = showSignUp
+                    ? 'Sign up to start tracking your habits.'
+                    : 'Sign in to pick up where you left off.';
+                window.history.replaceState(
+                    null,
+                    '',
+                    showSignUp ? '#sign-up' : '#sign-in',
+                );
+                document.getElementById('account-title').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                });
+            });
+        });
+    </script>
+</body>
+</html>
